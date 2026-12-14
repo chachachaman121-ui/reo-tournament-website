@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Esports Organization (REO) - Free Fire Tournament</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://googleapis.com" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo-container">
+            <div class="crown-icon">👑</div>
+            <div>
+                <h1 class="brand-name">REO</h1>
+                <span class="brand-sub">ROYAL ESPORTS</span>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <button id="langToggle" class="btn-outline" onclick="toggleLanguage()">English</button>
+            <a href="admin.html" class="btn-gold-small">Admin</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="badge" data-hi="आधिकारिक कम्युनिटी टूर्नामेंट" data-en="OFFICIAL COMMUNITY TOURNAMENT">आधिकारिक कम्युनिटी टूर्नामेंट</div>
+        <h2 class="hero-title">ROYAL ESPORTS <span class="gold-text">ORGANIZATION</span></h2>
+        <p class="hero-subtitle" data-hi="अपनी गेमिंग स्किल दिखाएं और रॉयल चैंपियन बनें!" data-en="Show your gaming skills and become the Royal Champion!">अपनी गेमिंग स्किल दिखाएं और रॉयल चैंपियन बनें!</p>
+        <a href="#register-section" class="btn-gold-large" data-hi="अभी रजिस्टर करें" data-en="REGISTER NOW">अभी रजिस्टर करें</a>
+    </header>
+
+    <!-- Tournament Card Section -->
+    <section class="container">
+        <div class="tournament-card">
+            <div class="card-header">
+                <span class="game-tag">FREE FIRE</span>
+                <span class="status-tag" id="slots-counter">Slots: Loading.../50</span>
+            </div>
+            
+            <h3 class="tournament-title">REO Free Fire Solo Tournament</h3>
+            
+            <div class="details-grid">
+                <div class="detail-box">
+                    <span class="label" data-hi="मोड (Mode)" data-en="Mode">मोड (Mode)</span>
+                    <span class="value">Solo</span>
+                </div>
+                <div class="detail-box">
+                    <span class="label" data-hi="मैप (Map)" data-en="Map">मैप (Map)</span>
+                    <span class="value">Bermuda</span>
+                </div>
+                <div class="detail-box">
+                    <span class="label" data-hi="कुल खिलाड़ी" data-en="Max Players">कुल खिलाड़ी</span>
+                    <span class="value">50 Players</span>
+                </div>
+                <div class="detail-box highlight-box">
+                    <span class="label" data-hi="प्रस्तावित एंट्री फीस" data-en="Proposed Entry Fee">प्रस्तावित एंट्री फीस</span>
+                    <span class="value gold-text">₹21</span>
+                </div>
+            </div>
+
+            <!-- Prize Pool -->
+            <div class="prize-section">
+                <h4 data-hi="🏆 इनाम की राशि (Prize Pool)" data-en="🏆 Prize Pool">🏆 इनाम की राशि (Prize Pool)</h4>
+                <div class="prizes">
+                    <div class="prize-item first">
+                        <span>🥇 1st Prize</span>
+                        <strong>₹301</strong>
+                    </div>
+                    <div class="prize-item second">
+                        <span>🥈 2nd Prize</span>
+                        <strong>₹201</strong>
+                    </div>
+                    <div class="prize-item third">
+                        <span>🥉 3rd Prize</span>
+                        <strong>₹101</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration & Status Section -->
+    <section id="register-section" class="container">
+        <div class="form-card">
+            <h3 class="section-heading" data-hi="खिलाड़ी रजिस्ट्रेशन (Registration)" data-en="Player Registration">खिलाड़ी रजिस्ट्रेशन (Registration)</h3>
+            
+            <div class="demo-notice">
+                ⚠️ <strong>DEMO MODE:</strong> <span data-hi="पेमेंट सिस्टम अभी डेमो मोड में है। बिना कानूनी और गेटवे अनुमति के असली पैसे नहीं लिए जाएंगे।" data-en="Payment system is in DEMO mode. Real payments are disabled until legal & gateway approval.">पेमेंट सिस्टम अभी डेमो मोड में है। बिना कानूनी और गेटवे अनुमति के असली पैसे नहीं लिए जाएंगे।</span>
+            </div>
+
+            <form id="registrationForm">
+                <div class="input-group">
+                    <label data-hi="पूरा नाम (Player Name)" data-en="Player Name">पूरा नाम (Player Name)</label>
+                    <input type="text" id="playerName" placeholder="उदाहरण: Rahul Sharma" required>
+                </div>
+
+                <div class="input-group">
+                    <label data-hi="Free Fire UID (केवल नंबर)" data-en="Free Fire UID (Numbers only)">Free Fire UID (केवल नंबर)</label>
+                    <input type="number" id="ffUid" placeholder="उदाहरण: 1234567890" required>
+                </div>
+
+                <div class="input-group">
+                    <label data-hi="गेम का नाम (In-Game Name)" data-en="In-Game Name (IGN)">गेम का नाम (In-Game Name)</label>
+                    <input type="text" id="ign" placeholder="उदाहरण: REO_KING" required>
+                </div>
+
+                <div class="input-group">
+                    <label data-hi="WhatsApp नंबर (10 अंक)" data-en="WhatsApp Number (10 Digits)">WhatsApp नंबर (10 अंक)</label>
+                    <input type="tel" id="whatsapp" pattern="[0-9]{10}" placeholder="9876543210" required>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-gold-large full-width" data-hi="रजिस्टर करें और आगे बढ़ें (₹21)" data-en="Register & Proceed (₹21)">रजिस्टर करें और आगे बढ़ें (₹21)</button>
+            </form>
+
+            <div id="messageBox" class="message-box hidden"></div>
+        </div>
+
+        <!-- Check Status & Room ID Section -->
+        <div class="form-card status-card">
+            <h3 class="section-heading" data-hi="अपना स्टेटस और Room ID देखें" data-en="Check Status & Room ID">अपना स्टेटस और Room ID देखें</h3>
+            <div class="search-box">
+                <input type="number" id="searchUid" placeholder="अपनी Free Fire UID डालें...">
+                <button onclick="checkStatus()" class="btn-gold-small" data-hi="खोजें" data-en="Check">खोजें</button>
+            </div>
+            <div id="statusResult" class="status-result hidden"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 Royal Esports Organization (REO). Independent Community Esports Platform.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
