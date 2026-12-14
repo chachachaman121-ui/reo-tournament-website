@@ -67,7 +67,7 @@ module.exports = async (req, res) => {
             return res.status(400).json({ error: 'यह Free Fire UID पहले से रजिस्टर्ड है!' });
         }
 
-        // 4. सुरक्षित एंट्री सेव करें (Demo Mode - पेमेंट Pending रहेगा और स्लॉट खाली रहेगा)
+        // 4. सुरक्षित एंट्री सेव करें
         const insertData = {
             player_name: String(player_name).slice(0, 60),
             freefire_uid: String(freefire_uid),
@@ -83,11 +83,11 @@ module.exports = async (req, res) => {
             .insert([insertData]);
 
         if (insertError) {
-            return res.status(500).json({ error: 'डेटाबेस में सेव करने में त्रुटि हुई।' });
+            return res.status(500).json({ error: 'DB Error: ' + insertError.message });
         }
 
         return res.status(200).json({ success: true, message: 'Registration recorded in Demo Mode' });
     } catch (err) {
-        return res.status(500).json({ error: 'सर्वर त्रुटि।' });
+        return res.status(500).json({ error: 'Server Error: ' + err.message });
     }
 };
