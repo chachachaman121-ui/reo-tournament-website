@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REO Admin Panel - Royal Esports Organization</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+        .admin-table th, .admin-table td { border: 1px solid rgba(212,175,55,0.25); padding: 8px; text-align: left; }
+        .admin-table th { background: rgba(212,175,55,0.15); color: #f3e5ab; }
+        .table-wrap { overflow-x: auto; }
+        .badge-status { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .st-pending { background: #854d0e; color: #fef08a; }
+        .st-success { background: #14532d; color: #86efac; }
+        .st-rejected { background: #7f1d1d; color: #fca5a5; }
+        .action-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+        .btn-xs { padding: 4px 8px; font-size: 11px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo-container">
+            <div class="crown-icon">👑</div>
+            <div>
+                <h1 class="brand-name">REO ADMIN</h1>
+                <span class="brand-sub">CONTROL PANEL</span>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <a href="index.html" class="btn-outline">Home</a>
+            <button id="logoutBtn" class="btn-gold-small hidden" onclick="logoutAdmin()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section id="loginSection" class="container">
+        <div class="form-card">
+            <h3 class="section-heading">Admin Login</h3>
+            <form id="adminLoginForm">
+                <div class="input-group">
+                    <label>Admin Email</label>
+                    <input type="email" id="adminEmail" placeholder="admin@reo.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="adminPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" id="loginBtn" class="btn-gold-large full-width">Login to Dashboard</button>
+            </form>
+            <div id="loginError" class="message-box hidden" style="border-color:#ef4444;"></div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboardSection" class="container hidden" style="max-width: 900px;">
+        
+        <!-- Room ID & Password Manager -->
+        <div class="form-card">
+            <h3 class="section-heading">🎮 Match Room Credentials</h3>
+            <div class="details-grid">
+                <div class="input-group">
+                    <label>Custom Room ID</label>
+                    <input type="text" id="roomIdInput" placeholder="Enter Room ID">
+                </div>
+                <div class="input-group">
+                    <label>Room Password</label>
+                    <input type="text" id="roomPassInput" placeholder="Enter Password">
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <label style="font-size:13px; color:#f3e5ab; display:flex; align-items:center; gap:6px;">
+                    <input type="checkbox" id="publishRoomCheck"> Publish Room ID to Confirmed Players
+                </label>
+                <button onclick="saveRoomDetails()" class="btn-gold-small">Save & Update Room</button>
+            </div>
+        </div>
+
+        <!-- Winners Declaration -->
+        <div class="form-card">
+            <h3 class="section-heading">🏆 Declare Match Winners</h3>
+            <div class="details-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="input-group">
+                    <label>🥇 1st Winner (UID / Name)</label>
+                    <input type="text" id="winner1" placeholder="1st Place">
+                </div>
+                <div class="input-group">
+                    <label>🥈 2nd Winner (UID / Name)</label>
+                    <input type="text" id="winner2" placeholder="2nd Place">
+                </div>
+                <div class="input-group">
+                    <label>🥉 3rd Winner (UID / Name)</label>
+                    <input type="text" id="winner3" placeholder="3rd Place">
+                </div>
+            </div>
+            <button onclick="saveWinners()" class="btn-gold-small">Save Winners</button>
+        </div>
+
+        <!-- Players Management -->
+        <div class="form-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h3 class="section-heading" style="margin:0;">📋 Registered Players (<span id="totalCount">0</span>/50)</h3>
+                <button onclick="loadAdminData()" class="btn-outline">Refresh List</button>
+            </div>
+            
+            <div class="search-box" style="margin-top:15px;">
+                <input type="text" id="adminSearch" onkeyup="filterPlayers()" placeholder="Search by Name or Free Fire UID...">
+            </div>
+
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Slot</th>
+                            <th>Player / IGN</th>
+                            <th>FF UID</th>
+                            <th>WhatsApp</th>
+                            <th>Payment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="playersTableBody">
+                        <tr><td colspan="6">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <script src="admin.js"></script>
+</body>
+</html>
