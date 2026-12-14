@@ -1,0 +1,338 @@
+:root {
+    --bg-dark: #09090b;
+    --bg-card: #121216;
+    --gold-primary: #d4af37;
+    --gold-light: #f3e5ab;
+    --gold-dark: #aa820a;
+    --text-main: #ffffff;
+    --text-muted: #a1a1aa;
+    --border-gold: rgba(212, 175, 55, 0.3);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    background-image: radial-gradient(circle at top, #1f1a0d 0%, #09090b 60%);
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5%;
+    background: rgba(9, 9, 11, 0.95);
+    border-bottom: 1px solid var(--border-gold);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.crown-icon {
+    font-size: 28px;
+}
+
+.brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold-primary);
+    letter-spacing: 2px;
+    line-height: 1;
+}
+
+.brand-sub {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+}
+
+.nav-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* Buttons */
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-primary);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-gold-small {
+    background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+    color: #000;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-gold-large {
+    display: inline-block;
+    background: linear-gradient(135deg, #f3e5ab, var(--gold-primary), var(--gold-dark));
+    color: #000;
+    font-weight: 700;
+    padding: 14px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);
+    transition: transform 0.2s;
+}
+
+.btn-gold-large:active {
+    transform: scale(0.98);
+}
+
+.full-width {
+    width: 100%;
+}
+
+/* Hero Section */
+.hero {
+    text-align: center;
+    padding: 50px 20px 30px;
+}
+
+.badge {
+    display: inline-block;
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-light);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+.hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.gold-text {
+    color: var(--gold-primary);
+}
+
+.hero-subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto 25px;
+}
+
+/* Container & Cards */
+.container {
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+.tournament-card, .form-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.game-tag {
+    background: var(--gold-primary);
+    color: #000;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+.status-tag {
+    color: #4ade80;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tournament-title {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    color: var(--gold-light);
+    margin-bottom: 18px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.detail-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.highlight-box {
+    border-color: var(--gold-primary);
+    background: rgba(212, 175, 55, 0.08);
+}
+
+.detail-box .label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.detail-box .value {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Prize Section */
+.prize-section h4 {
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: var(--gold-light);
+}
+
+.prizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.prize-item {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-gold);
+    padding: 12px 8px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.prize-item span {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.prize-item strong {
+    font-size: 18px;
+    color: var(--gold-primary);
+}
+
+/* Form Styles */
+.section-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    color: var(--gold-primary);
+    margin-bottom: 15px;
+}
+
+.demo-notice {
+    background: rgba(234, 179, 8, 0.12);
+    border-left: 4px solid #eab308;
+    padding: 12px;
+    font-size: 12px;
+    color: #fef08a;
+    border-radius: 6px;
+    margin-bottom: 18px;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    background: #1a1a20;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 15px;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--gold-primary);
+}
+
+/* Search & Messages */
+.search-box {
+    display: flex;
+    gap: 10px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 10px 12px;
+    background: #1a1a20;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: #fff;
+}
+
+.message-box, .status-result {
+    margin-top: 15px;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid var(--gold-primary);
+}
+
+.hidden {
+    display: none;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 15px;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
