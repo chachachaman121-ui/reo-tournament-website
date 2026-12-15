@@ -20,6 +20,34 @@ function ensureRazorpayLoaded() {
 }
 ensureRazorpayLoaded().catch(() => {});
 
+// Winner string से Name और Contact (Instagram या WhatsApp) अलग करना
+function parseWinnerInfo(rawValue) {
+    const text = String(rawValue || '').trim();
+    const parts = text.split('|');
+    const name = (parts[0] || '').trim();
+    let contactValue = '';
+    let contactType = '';
+
+    if (parts[1]) {
+        const rawContact = parts[1].trim();
+        if (/^(ig|insta|instagram)\b/i.test(rawContact) || rawContact.includes('@')) {
+            contactType = 'insta';
+            contactValue = rawContact.replace(/^(ig|insta|instagram)\s*:?\s*/i, '').trim();
+            if (contactValue && !contactValue.startsWith('@')) {
+                contactValue = '@' + contactValue;
+            }
+        } else if (/^(wa|whatsapp)\b/i.test(rawContact)) {
+            contactType = 'wa';
+            contactValue = rawContact.replace(/^(wa|whatsapp)\s*:?\s*/i, '').trim();
+        } else {
+            contactValue = rawContact;
+            contactType = /[a-zA-Z]/.test(rawContact) ? 'insta' : 'wa';
+        }
+    }
+
+    return { name, contactType, contactValue };
+}
+
 // पिछले मैच के विजेता और मैच का नाम रेंडर करना
 function renderWinnersSection() {
     const matchNameEl = document.getElementById('winnerMatchName');
@@ -36,21 +64,9 @@ function renderWinnersSection() {
 
     const w = latestWinnersData || {};
     const entries = [
-        {
-            medal: '🥇',
-            label: currentLang === 'hi' ? '1st Winner' : '1st Winner',
-            value: w.first
-        },
-        {
-            medal: '🥈',
-            label: currentLang === 'hi' ? '2nd Winner' : '2nd Winner',
-            value: w.second
-        },
-        {
-            medal: '🥉',
-            label: currentLang === 'hi' ? '3rd Winner' : '3rd Winner',
-            value: w.third
-        }
+        { medal: '🥇', label: '1st Winner', value: w.first },
+        { medal: '🥈', label: '2nd Winner', value: w.second },
+        { medal: '🥉', label: '3rd Winner', value: w.third }
     ].filter(item => item.value && String(item.value).trim() !== '');
 
     if (entries.length === 0) {
@@ -62,12 +78,30 @@ function renderWinnersSection() {
         return;
     }
 
-    winnersListEl.innerHTML = entries.map(item => `
-        <div style="padding:10px 12px; margin-bottom:8px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.3); border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span><strong>${item.medal} ${item.label}:</strong></span>
-            <span style="color:#facc15; font-weight:600; word-break:break-word;">${item.value}</span>
-        </div>
-    `).join('');
+    winnersListEl.innerHTML = entries.map(item => {
+        const info = parseWinnerInfo(item.value);
+        let contactHtml = '';
+
+        if (info.contactValue) {
+            if (info.contactType === 'insta') {
+                const igLabel = currentLang === 'hi' ? 'Instagram ID' : 'Instagram ID';
+                contactHtml = `<div style="font-size:12px; color:#d4d4d8; margin-top:4px;">📸 ${igLabel}: <span style="color:#facc15;">${info.contactValue}</span></div>`;
+            } else {
+                const waLabel = currentLang === 'hi' ? 'WhatsApp' : 'WhatsApp';
+                contactHtml = `<div style="font-size:12px; color:#d4d4d8; margin-top:4px;">📱 ${waLabel}: <span style="color:#4ade80;">${info.contactValue}</span></div>`;
+            }
+        }
+
+        return `
+            <div style="padding:10px 12px; margin-bottom:8px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.3); border-radius:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span><strong>${item.medal} ${item.label}:</strong></span>
+                    <span style="color:#facc15; font-weight:600; word-break:break-word;">${info.name}</span>
+                </div>
+                ${contactHtml}
+            </div>
+        `;
+    }).join('');
 }
 
 // भाषा बदलने का फंक्शन (Hindi / English)
@@ -299,4 +333,3 @@ function showMessage(html, isError) {
 }
 
 loadTournamentStats();
-
