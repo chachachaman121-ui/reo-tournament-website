@@ -6,6 +6,7 @@
     <title>Royal Esports Organization (REO) - Free Fire Tournament</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://googleapis.com" rel="stylesheet">
+    <script src="https://razorpay.com"></script>
 </head>
 <body>
 
@@ -56,7 +57,7 @@
                     <span class="value">50 Players</span>
                 </div>
                 <div class="detail-box highlight-box">
-                    <span class="label" data-hi="प्रस्तावित एंट्री फीस" data-en="Proposed Entry Fee">प्रस्तावित एंट्री फीस</span>
+                    <span class="label" data-hi="एंट्री फीस (Entry Fee)" data-en="Entry Fee">एंट्री फीस (Entry Fee)</span>
                     <span class="value gold-text">₹21</span>
                 </div>
             </div>
@@ -86,10 +87,6 @@
     <section id="register-section" class="container">
         <div class="form-card">
             <h3 class="section-heading" data-hi="खिलाड़ी रजिस्ट्रेशन (Registration)" data-en="Player Registration">खिलाड़ी रजिस्ट्रेशन (Registration)</h3>
-            
-            <div class="demo-notice">
-                ⚠️ <strong>DEMO MODE:</strong> <span data-hi="पेमेंट सिस्टम अभी डेमो मोड में है। बिना कानूनी और गेटवे अनुमति के असली पैसे नहीं लिए जाएंगे।" data-en="Payment system is in DEMO mode. Real payments are disabled until legal & gateway approval.">पेमेंट सिस्टम अभी डेमो मोड में है। बिना कानूनी और गेटवे अनुमति के असली पैसे नहीं लिए जाएंगे।</span>
-            </div>
 
             <form id="registrationForm">
                 <div class="input-group">
@@ -112,7 +109,7 @@
                     <input type="tel" id="whatsapp" pattern="[0-9]{10}" placeholder="9876543210" required>
                 </div>
 
-                <button type="submit" id="submitBtn" class="btn-gold-large full-width" data-hi="रजिस्टर करें और आगे बढ़ें (₹21)" data-en="Register & Proceed (₹21)">रजिस्टर करें और आगे बढ़ें (₹21)</button>
+                <button type="submit" id="submitBtn" class="btn-gold-large full-width" data-hi="रजिस्टर करें और ₹21 पेमेंट करें" data-en="Register & Pay ₹21">रजिस्टर करें और ₹21 पेमेंट करें</button>
             </form>
 
             <div id="messageBox" class="message-box hidden"></div>
@@ -120,7 +117,7 @@
 
         <!-- Check Status & Room ID Section -->
         <div class="form-card status-card">
-            <h3 class="section-heading" data-hi="अपना स्टेटस और Room ID देखें" data-en="Check Status & Room ID">अपना स्टेटस और Room ID देखें</h3>
+            <h3 class="section-heading" data-hi="अपना स्टेटस, पेमेंट और Room ID देखें" data-en="Check Status, Payment & Room ID">अपना स्टेटस, पेमेंट और Room ID देखें</h3>
             <div class="search-box">
                 <input type="number" id="searchUid" placeholder="अपनी Free Fire UID डालें...">
                 <button onclick="checkStatus()" class="btn-gold-small" data-hi="खोजें" data-en="Check">खोजें</button>
