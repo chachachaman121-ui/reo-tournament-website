@@ -1,4 +1,6 @@
 let currentLang = 'hi';
+let latestWinnersData = null;
+let latestMatchTitle = 'REO Free Fire Solo Tournament';
 
 // Razorpay स्क्रिप्ट को लोड करने का 100% सही फंक्शन
 function ensureRazorpayLoaded() {
@@ -9,7 +11,7 @@ function ensureRazorpayLoaded() {
         }
         const script = document.createElement('script');
         const rzpHost = ['checkout', 'razorpay', 'com'].join('.');
-script.src = 'https://' + rzpHost + '/v1/checkout.js';
+        script.src = 'https://' + rzpHost + '/v1/checkout.js';
 
         script.onload = () => resolve();
         script.onerror = () => reject(new Error('Razorpay script failed to load'));
@@ -17,6 +19,56 @@ script.src = 'https://' + rzpHost + '/v1/checkout.js';
     });
 }
 ensureRazorpayLoaded().catch(() => {});
+
+// पिछले मैच के विजेता और मैच का नाम रेंडर करना
+function renderWinnersSection() {
+    const matchNameEl = document.getElementById('winnerMatchName');
+    const titleDisplayEl = document.getElementById('tournamentTitleDisplay');
+    const winnersListEl = document.getElementById('winnersList');
+
+    if (matchNameEl) {
+        matchNameEl.innerText = latestMatchTitle;
+    }
+    if (titleDisplayEl) {
+        titleDisplayEl.innerText = latestMatchTitle;
+    }
+    if (!winnersListEl) return;
+
+    const w = latestWinnersData || {};
+    const entries = [
+        {
+            medal: '🥇',
+            label: currentLang === 'hi' ? '1st Winner' : '1st Winner',
+            value: w.first
+        },
+        {
+            medal: '🥈',
+            label: currentLang === 'hi' ? '2nd Winner' : '2nd Winner',
+            value: w.second
+        },
+        {
+            medal: '🥉',
+            label: currentLang === 'hi' ? '3rd Winner' : '3rd Winner',
+            value: w.third
+        }
+    ].filter(item => item.value && String(item.value).trim() !== '');
+
+    if (entries.length === 0) {
+        winnersListEl.innerHTML = `<p style="color:#a1a1aa; font-size:14px;">${
+            currentLang === 'hi'
+                ? 'अभी इस मैच के विजेता घोषित नहीं हुए हैं।'
+                : 'Winners for this match have not been announced yet.'
+        }</p>`;
+        return;
+    }
+
+    winnersListEl.innerHTML = entries.map(item => `
+        <div style="padding:10px 12px; margin-bottom:8px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.3); border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span><strong>${item.medal} ${item.label}:</strong></span>
+            <span style="color:#facc15; font-weight:600; word-break:break-word;">${item.value}</span>
+        </div>
+    `).join('');
+}
 
 // भाषा बदलने का फंक्शन (Hindi / English)
 function toggleLanguage() {
@@ -27,9 +79,11 @@ function toggleLanguage() {
     document.querySelectorAll('[data-hi]').forEach(el => {
         el.innerText = el.getAttribute(`data-${currentLang}`);
     });
+
+    renderWinnersSection();
 }
 
-// स्लॉट काउंटर अपडेट करना
+// स्लॉट काउंटर और विजेता डेटा अपडेट करना
 async function loadTournamentStats() {
     const slotEl = document.getElementById('slots-counter');
     try {
@@ -37,10 +91,16 @@ async function loadTournamentStats() {
         if (res.ok) {
             const data = await res.json();
             slotEl.innerText = `Slots: ${data.confirmedCount || 0}/50`;
+            if (data.tournament_title) {
+                latestMatchTitle = data.tournament_title;
+            }
+            latestWinnersData = data.winners || null;
+            renderWinnersSection();
             return;
         }
     } catch (e) {}
     slotEl.innerText = 'Slots: 0/50';
+    renderWinnersSection();
 }
 
 // रजिस्ट्रेशन और पेमेंट शुरू करना
@@ -239,3 +299,4 @@ function showMessage(html, isError) {
 }
 
 loadTournamentStats();
+
