@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   try {
     const { uid } = req.query;
 
-    // 1. Fetch tournament details including winners & title
+    // 1. Fetch tournament details including title & winners
     const { data: tournament, error: tourneyError } = await supabase
       .from('tournaments')
       .select('id, title, max_players, room_id, room_password, is_published, winner_1, winner_2, winner_3')
@@ -36,15 +36,16 @@ export default async function handler(req, res) {
     }
 
     const responseData = {
-      tournament_title: tournament.title || 'Free Fire Solo Tournament',
-      confirmed_slots: confirmedCount || 0,
+      tournament_title: tournament.title || 'REO Free Fire Solo Tournament',
+      confirmedCount: confirmedCount || 0,
       max_players: tournament.max_players || 50,
       winners: {
         first: tournament.winner_1 || null,
         second: tournament.winner_2 || null,
         third: tournament.winner_3 || null
       },
-      player: null
+      player: null,
+      room: null
     };
 
     // 3. If UID is provided, fetch player status & Room ID if published
@@ -63,10 +64,16 @@ export default async function handler(req, res) {
           freefire_uid: player.freefire_uid,
           ign: player.ign,
           payment_status: player.payment_status,
-          slot_number: player.slot_number,
-          room_id: (tournament.is_published && player.payment_status === 'success') ? tournament.room_id : null,
-          room_password: (tournament.is_published && player.payment_status === 'success') ? tournament.room_password : null
+          slot_number: player.slot_number
         };
+
+        if (tournament.is_published && player.payment_status === 'success') {
+          responseData.room = {
+            is_published: true,
+            room_id: tournament.room_id,
+            room_password: tournament.room_password
+          };
+        }
       }
     }
 
