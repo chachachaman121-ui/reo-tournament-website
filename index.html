@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Royal Esports Organization (REO) - Free Fire Tournament</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://googleapis.com" rel="stylesheet">
-    <script src="https://razorpay.com"></script>
 </head>
 <body>
 
@@ -41,7 +39,7 @@
                 <span class="status-tag" id="slots-counter">Slots: Loading.../50</span>
             </div>
             
-            <h3 class="tournament-title">REO Free Fire Solo Tournament</h3>
+            <h3 class="tournament-title" id="tournamentTitleDisplay">REO Free Fire Solo Tournament</h3>
             
             <div class="details-grid">
                 <div class="detail-box">
@@ -79,6 +77,25 @@
                         <strong>₹101</strong>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Past Match Winners & Connect Details Section -->
+    <section class="container">
+        <div class="tournament-card" id="winnersSection">
+            <div class="card-header">
+                <span class="game-tag" data-hi="पिछले मैच के विजेता" data-en="PAST MATCH WINNERS">पिछले मैच के विजेता</span>
+                <span class="status-tag" id="winnerMatchName">REO Free Fire Solo Tournament</span>
+            </div>
+
+            <div id="winnersList" style="margin-top: 12px;">
+                <p style="color: #a1a1aa; font-size: 14px;" data-hi="विजेताओं की जानकारी लोड हो रही है..." data-en="Loading winners details...">विजेताओं की जानकारी लोड हो रही है...</p>
+            </div>
+
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(212, 175, 55, 0.25); font-size: 13px; color: #d4d4d8;">
+                <strong class="gold-text" data-hi="कनेक्ट / संपर्क जानकारी (Winner Connect): " data-en="Winner Connect & Claim Info: ">कनेक्ट / संपर्क जानकारी (Winner Connect): </strong>
+                <span data-hi="विजेता अपना इनाम क्लेम करने या अन्य विजेताओं से कनेक्ट होने के लिए अपनी रजिस्टर्ड UID या Admin के माध्यम से संपर्क करें।" data-en="Winners can connect or claim prizes using their registered UID or through REO Admin support.">विजेता अपना इनाम क्लेम करने या अन्य विजेताओं से कनेक्ट होने के लिए अपनी रजिस्टर्ड UID या Admin के माध्यम से संपर्क करें।</span>
             </div>
         </div>
     </section>
