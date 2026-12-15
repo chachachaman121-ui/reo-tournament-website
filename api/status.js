@@ -1,64 +1,78 @@
-const { createClient } = require('@supabase/supabase-js');
+import { createClient } from '@supabase/supabase-js';
 
-module.exports = async (req, res) => {
-    if (req.method !== 'GET') {
-        return res.status(405).json({ error: 'Method not allowed' });
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  try {
+    const { uid } = req.query;
+
+    // 1. Fetch tournament details including winners & title
+    const { data: tournament, error: tourneyError } = await supabase
+      .from('tournaments')
+      .select('id, title, max_players, room_id, room_password, is_published, winner_1, winner_2, winner_3')
+      .limit(1)
+      .single();
+
+    if (tourneyError || !tournament) {
+      return res.status(500).json({ error: 'Failed to load tournament details' });
     }
 
-    try {
-        const supabase = createClient(
-            process.env.SUPABASE_URL,
-            process.env.SUPABASE_SERVICE_ROLE_KEY
-        );
+    // 2. Count confirmed players
+    const { count: confirmedCount, error: countError } = await supabase
+      .from('registrations')
+      .select('*', { count: 'exact', head: true })
+      .eq('tournament_id', tournament.id)
+      .eq('payment_status', 'success');
 
-        // कन्फर्म स्लॉट्स गिनें
-        const { count: confirmedCount } = await supabase
-            .from('registrations')
-            .select('*', { count: 'exact', head: true })
-            .eq('payment_status', 'success');
-
-        const uid = req.query.uid;
-        if (!uid) {
-            return res.status(200).json({ confirmedCount: confirmedCount || 0 });
-        }
-
-        // खिलाड़ी की जानकारी खोजें
-        const { data: player } = await supabase
-            .from('registrations')
-            .select('player_name, ign, freefire_uid, payment_status, slot_number')
-            .eq('freefire_uid', String(uid).trim())
-            .limit(1)
-            .single();
-
-        if (!player) {
-            return res.status(404).json({ error: 'Not found' });
-        }
-
-        // Room ID तभी भेजें जब पब्लिश हो और पेमेंट success हो
-        let room = { is_published: false };
-        if (player.payment_status === 'success') {
-            const { data: tourney } = await supabase
-                .from('tournaments')
-                .select('room_id, room_password, is_published')
-                .ilike('title', '%REO Free Fire Solo Tournament%')
-                .limit(1)
-                .single();
-
-            if (tourney && tourney.is_published) {
-                room = {
-                    is_published: true,
-                    room_id: tourney.room_id,
-                    room_password: tourney.room_password
-                };
-            }
-        }
-
-        return res.status(200).json({
-            confirmedCount: confirmedCount || 0,
-            player,
-            room
-        });
-    } catch (err) {
-        return res.status(500).json({ error: 'Server error' });
+    if (countError) {
+      return res.status(500).json({ error: 'Failed to fetch slot count' });
     }
-};
+
+    const responseData = {
+      tournament_title: tournament.title || 'Free Fire Solo Tournament',
+      confirmed_slots: confirmedCount || 0,
+      max_players: tournament.max_players || 50,
+      winners: {
+        first: tournament.winner_1 || null,
+        second: tournament.winner_2 || null,
+        third: tournament.winner_3 || null
+      },
+      player: null
+    };
+
+    // 3. If UID is provided, fetch player status & Room ID if published
+    if (uid) {
+      const cleanUid = String(uid).trim();
+      const { data: player } = await supabase
+        .from('registrations')
+        .select('player_name, freefire_uid, ign, payment_status, slot_number')
+        .eq('tournament_id', tournament.id)
+        .eq('freefire_uid', cleanUid)
+        .maybeSingle();
+
+      if (player) {
+        responseData.player = {
+          player_name: player.player_name,
+          freefire_uid: player.freefire_uid,
+          ign: player.ign,
+          payment_status: player.payment_status,
+          slot_number: player.slot_number,
+          room_id: (tournament.is_published && player.payment_status === 'success') ? tournament.room_id : null,
+          room_password: (tournament.is_published && player.payment_status === 'success') ? tournament.room_password : null
+        };
+      }
+    }
+
+    return res.status(200).json(responseData);
+  } catch (err) {
+    console.error('Status API error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+}
