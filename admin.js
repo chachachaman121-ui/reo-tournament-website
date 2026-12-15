@@ -1,18 +1,18 @@
 let adminToken = localStorage.getItem('reo_admin_token') || '';
 let allPlayers = [];
 
-// Winner input boxes ke placeholders ko Name + WA format ke liye update karna
+// Winner input boxes ke placeholders update karna
 function setupWinnerPlaceholders() {
     const w1 = document.getElementById('winner1');
     const w2 = document.getElementById('winner2');
     const w3 = document.getElementById('winner3');
-    if (w1) w1.placeholder = '1st Winner: Name | WA: 9876543210';
-    if (w2) w2.placeholder = '2nd Winner: Name | WA: 9876543210';
-    if (w3) w3.placeholder = '3rd Winner: Name | WA: 9876543210';
+    if (w1) w1.placeholder = '1st Winner: Name | @insta_id';
+    if (w2) w2.placeholder = '2nd Winner: Name | @insta_id';
+    if (w3) w3.placeholder = '3rd Winner: Name | @insta_id';
 }
 setupWinnerPlaceholders();
 
-// Helper: Winner value ko clean format ("Name | WA: 9876543210") mein format karna
+// Helper: Winner value ko clean format ("Name | IG: @id" ya "Name | WA: number") mein format karna
 function formatWinnerEntry(raw) {
     const text = String(raw || '').trim();
     if (!text) return '';
@@ -20,10 +20,20 @@ function formatWinnerEntry(raw) {
 
     const parts = text.split('|');
     const name = (parts[0] || '').trim();
-    let wa = (parts[1] || '').replace(/wa\s*:?/i, '').replace(/whatsapp\s*:?/i, '').trim();
+    let contact = (parts[1] || '')
+        .replace(/^(ig|insta|instagram|wa|whatsapp)\s*:?\s*/i, '')
+        .trim();
 
     if (!name) return '';
-    return wa ? `${name} | WA: ${wa}` : name;
+    if (!contact) return name;
+
+    // Agar '@' hai ya letters hain to Instagram, warna WhatsApp
+    if (contact.startsWith('@') || /[a-zA-Z]/.test(contact)) {
+        const handle = contact.startsWith('@') ? contact : '@' + contact;
+        return `${name} | IG: ${handle}`;
+    } else {
+        return `${name} | WA: ${contact}`;
+    }
 }
 
 // पेज लोड होते ही चेक करें कि एडमिन लॉगिन है या नहीं
@@ -178,7 +188,7 @@ async function saveWinners() {
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
         body: JSON.stringify({ action: 'update_winners', winner_1, winner_2, winner_3 })
     });
-    if (res.ok) alert('🏆 Winners & WhatsApp details saved!');
+    if (res.ok) alert('🏆 Winners details saved!');
     else alert('❌ Failed to save winners.');
 }
 
