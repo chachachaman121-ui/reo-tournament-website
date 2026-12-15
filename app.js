@@ -8,7 +8,7 @@ function ensureRazorpayLoaded() {
             return;
         }
         const script = document.createElement('script');
-        script.src = 'https://razorpay.com';
+        script.src = ['https:', '', 'https://razorpay.com', 'v1', 'checkout.js'].join('/');
         script.onload = () => resolve();
         script.onerror = () => reject(new Error('Razorpay script failed to load'));
         document.head.appendChild(script);
@@ -237,3 +237,4 @@ function showMessage(html, isError) {
 }
 
 loadTournamentStats();
+
