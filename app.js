@@ -1,5 +1,12 @@
 let currentLang = 'hi';
 
+// Razorpay स्क्रिप्ट को अपने आप लोड करना
+(function loadRazorpayScript() {
+    const script = document.createElement('script');
+    script.src = 'https://razorpay.com';
+    document.head.appendChild(script);
+})();
+
 // भाषा बदलने का फंक्शन (Hindi / English)
 function toggleLanguage() {
     currentLang = currentLang === 'hi' ? 'en' : 'hi';
@@ -11,7 +18,7 @@ function toggleLanguage() {
     });
 }
 
-// स्लॉट काउंटर अपडेट करना (Demo / API से जुड़ेगा)
+// स्लॉट काउंटर अपडेट करना
 async function loadTournamentStats() {
     const slotEl = document.getElementById('slots-counter');
     try {
@@ -21,19 +28,15 @@ async function loadTournamentStats() {
             slotEl.innerText = `Slots: ${data.confirmedCount || 0}/50`;
             return;
         }
-    } catch (e) {
-        // अगर अभी API नहीं जुड़ी है तो डिफ़ॉल्ट दिखाए
-    }
-    slotEl.innerText = 'Slots: 0/50 (Demo)';
+    } catch (e) {}
+    slotEl.innerText = 'Slots: 0/50';
 }
 
-// रजिस्ट्रेशन फॉर्म सबमिट करना
+// रजिस्ट्रेशन और पेमेंट शुरू करना
 document.getElementById('registrationForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
     const btn = document.getElementById('submitBtn');
-    const msgBox = document.getElementById('messageBox');
-    
     const payload = {
         player_name: document.getElementById('playerName').value.trim(),
         freefire_uid: document.getElementById('ffUid').value.trim(),
@@ -50,35 +53,108 @@ document.getElementById('registrationForm').addEventListener('submit', async fun
     btn.innerText = currentLang === 'hi' ? 'प्रोसेस हो रहा है...' : 'Processing...';
 
     try {
-        const response = await fetch('/api/register', {
+        // 1. पहले रजिस्ट्रेशन सेव करें
+        const regRes = await fetch('/api/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
+        const regData = await regRes.json();
 
-        const result = await response.json();
-
-        if (response.ok) {
-            showMessage(`
-                ✅ <strong>रजिस्ट्रेशन दर्ज हो गया!</strong><br>
-                नाम: ${payload.player_name} (${payload.ign})<br>
-                पेमेंट स्टेटस: <span style="color:#eab308;">PENDING (Demo Mode)</span><br>
-                स्लॉट नंबर: <strong>पेमेंट वेरिफिकेशन के बाद मिलेगा</strong><br><br>
-                <button class="btn-gold-small" disabled style="opacity:0.6; cursor:not-allowed;">Pay ₹21 (Disabled in Demo Mode)</button>
-            `, false);
-            document.getElementById('registrationForm').reset();
-        } else {
-            showMessage(`❌ ${result.error || 'रजिस्ट्रेशन विफल रहा।'}`, true);
+        if (!regRes.ok) {
+            showMessage(`❌ ${regData.error || 'रजिस्ट्रेशन विफल रहा।'}`, true);
+            btn.disabled = false;
+            btn.innerText = currentLang === 'hi' ? 'रजिस्टर करें और ₹21 पेमेंट करें' : 'Register & Pay ₹21';
+            return;
         }
+
+        // 2. तुरंत Razorpay पेमेंट बॉक्स खोलें
+        startRazorpayPayment(payload.freefire_uid);
     } catch (err) {
-        showMessage('⚠️ सर्वर से संपर्क नहीं हो पाया। कृपया सुनिश्चित करें कि Vercel और Supabase सेटअप पूरा है।', true);
+        showMessage('⚠️ सर्वर से संपर्क नहीं हो पाया।', true);
     } finally {
         btn.disabled = false;
-        btn.innerText = currentLang === 'hi' ? 'रजिस्टर करें और आगे बढ़ें (₹21)' : 'Register & Proceed (₹21)';
+        btn.innerText = currentLang === 'hi' ? 'रजिस्टर करें और ₹21 पेमेंट करें' : 'Register & Pay ₹21';
     }
 });
 
-// खिलाड़ी का स्टेटस और Room ID चेक करना
+// Razorpay पेमेंट बॉक्स खोलना और वेरिफाई करना
+async function startRazorpayPayment(uid) {
+    showMessage('⏳ पेमेंट गेटवे खुल रहा है, कृपया प्रतीक्षा करें...', false);
+
+    try {
+        const orderRes = await fetch('/api/payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'create_order', freefire_uid: uid })
+        });
+        const orderData = await orderRes.json();
+
+        if (!orderRes.ok) {
+            showMessage(`❌ ${orderData.error || 'पेमेंट ऑर्डर नहीं बन सका।'}`, true);
+            return;
+        }
+
+        const options = {
+            key: orderData.key_id,
+            amount: orderData.amount,
+            currency: 'INR',
+            name: 'Royal Esports Organization',
+            description: 'REO Free Fire Solo Tournament Entry (₹21)',
+            order_id: orderData.order_id,
+            prefill: {
+                name: orderData.player_name,
+                contact: orderData.whatsapp
+            },
+            theme: { color: '#d4af37' },
+            handler: async function (response) {
+                showMessage('🔄 पेमेंट वेरिफाई हो रहा है और आपका स्लॉट बुक किया जा रहा है...', false);
+
+                const verifyRes = await fetch('/api/payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'verify_payment',
+                        freefire_uid: uid,
+                        razorpay_order_id: response.razorpay_order_id,
+                        razorpay_payment_id: response.razorpay_payment_id,
+                        razorpay_signature: response.razorpay_signature
+                    })
+                });
+                const verifyData = await verifyRes.json();
+
+                if (verifyRes.ok && verifyData.success) {
+                    showMessage(`
+                        🎉 <strong>पेमेंट सफल और स्लॉट कन्फर्म!</strong><br>
+                        आपका स्लॉट नंबर: <strong style="color:#4ade80; font-size:18px;">#${verifyData.slot_number}</strong><br>
+                        Transaction ID: <small>${verifyData.payment_id}</small>
+                    `, false);
+                    document.getElementById('registrationForm').reset();
+                    loadTournamentStats();
+                } else {
+                    showMessage(`❌ पेमेंट वेरिफिकेशन में समस्या: ${verifyData.error}`, true);
+                }
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (response) {
+            showMessage(`❌ पेमेंट विफल रहा (Failed): ${response.error.description}<br><br>
+                <button onclick="startRazorpayPayment('${uid}')" class="btn-gold-small">दोबारा पेमेंट करें (Pay ₹21)</button>`, true);
+        });
+        rzp.open();
+
+        showMessage(`
+            ✅ रजिस्ट्रेशन दर्ज है! पेमेंट पूरा करने के लिए नीचे बटन दबाएं:<br><br>
+            <button onclick="startRazorpayPayment('${uid}')" class="btn-gold-small">Pay ₹21 Now</button>
+        `, false);
+
+    } catch (e) {
+        showMessage('⚠️ पेमेंट गेटवे लोड करने में त्रुटि हुई।', true);
+    }
+}
+
+// खिलाड़ी का स्टेटस, पेमेंट और Room ID चेक करना
 async function checkStatus() {
     const uid = document.getElementById('searchUid').value.trim();
     const resultDiv = document.getElementById('statusResult');
@@ -101,6 +177,10 @@ async function checkStatus() {
         }
 
         const p = data.player;
+        const payBtn = p.payment_status !== 'success' && p.payment_status !== 'rejected'
+            ? `<div style="margin-top:10px;"><button onclick="startRazorpayPayment('${p.freefire_uid}')" class="btn-gold-small">Pay ₹21 Now</button></div>`
+            : '';
+
         const roomInfo = data.room && data.room.is_published && p.payment_status === 'success'
             ? `<div style="margin-top:10px; padding:10px; background:#000; border:1px solid #4ade80; border-radius:6px;">
                 🎮 <strong>Room ID:</strong> ${data.room.room_id}<br>
@@ -110,12 +190,13 @@ async function checkStatus() {
 
         resultDiv.innerHTML = `
             <strong>खिलाड़ी:</strong> ${p.ign} (${p.player_name})<br>
-            <strong>पेमेंट स्टेटस:</strong> ${p.payment_status.toUpperCase()}<br>
+            <strong>पेमेंट स्टेटस:</strong> <span style="color:${p.payment_status === 'success' ? '#4ade80' : '#eab308'}">${p.payment_status.toUpperCase()}</span><br>
             <strong>स्लॉट नंबर:</strong> ${p.slot_number ? '#' + p.slot_number : 'Pending'}
+            ${payBtn}
             ${roomInfo}
         `;
     } catch (e) {
-        resultDiv.innerHTML = '⚠️ अभी स्टेटस उपलब्ध नहीं है (बैकएंड कनेक्ट होना बाकी है)।';
+        resultDiv.innerHTML = '⚠️ अभी स्टेटस उपलब्ध नहीं है।';
     }
 }
 
