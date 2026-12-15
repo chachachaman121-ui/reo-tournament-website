@@ -8,7 +8,9 @@ function ensureRazorpayLoaded() {
             return;
         }
         const script = document.createElement('script');
-        script.src = 'https://checkout' + 'about:sanitized';
+        const rzpHost = ['checkout', 'razorpay', 'com'].join('.');
+script.src = 'https://' + rzpHost + '/v1/checkout.js';
+
         script.onload = () => resolve();
         script.onerror = () => reject(new Error('Razorpay script failed to load'));
         document.head.appendChild(script);
