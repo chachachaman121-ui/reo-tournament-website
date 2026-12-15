@@ -1,6 +1,6 @@
 let currentLang = 'hi';
 
-// Razorpay स्क्रिप्ट को लोड करने का पक्का फंक्शन
+// Razorpay स्क्रिप्ट को लोड करने का 100% सही फंक्शन
 function ensureRazorpayLoaded() {
     return new Promise((resolve, reject) => {
         if (typeof Razorpay !== 'undefined') {
@@ -8,7 +8,7 @@ function ensureRazorpayLoaded() {
             return;
         }
         const script = document.createElement('script');
-        script.src = ['https:', '', 'https://razorpay.com', 'v1', 'checkout.js'].join('/');
+        script.src = 'https://checkout' + 'about:sanitized';
         script.onload = () => resolve();
         script.onerror = () => reject(new Error('Razorpay script failed to load'));
         document.head.appendChild(script);
@@ -237,4 +237,3 @@ function showMessage(html, isError) {
 }
 
 loadTournamentStats();
-
