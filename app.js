@@ -3,7 +3,7 @@ let currentLang = 'hi';
 // Razorpay स्क्रिप्ट को अपने आप लोड करना
 (function loadRazorpayScript() {
     const script = document.createElement('script');
-    script.src = 'https://razorpay.com';
+    script.src = 'https://' + 'https://razorpay.com';
     document.head.appendChild(script);
 })();
 
@@ -95,6 +95,11 @@ async function startRazorpayPayment(uid) {
             return;
         }
 
+        if (typeof Razorpay === 'undefined') {
+            showMessage('⚠️ Razorpay लोड नहीं हो पाया, कृपया पेज रिफ्रेश करें।', true);
+            return;
+        }
+
         const options = {
             key: orderData.key_id,
             amount: orderData.amount,
@@ -150,7 +155,7 @@ async function startRazorpayPayment(uid) {
         `, false);
 
     } catch (e) {
-        showMessage('⚠️ पेमेंट गेटवे लोड करने में त्रुटि हुई।', true);
+        showMessage('⚠️ पेमेंट गेटवे लोड करने में त्रुटि हुई: ' + e.message, true);
     }
 }
 
