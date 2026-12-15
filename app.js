@@ -1,11 +1,20 @@
 let currentLang = 'hi';
 
-// Razorpay स्क्रिप्ट को अपने आप लोड करना
-(function loadRazorpayScript() {
-    const script = document.createElement('script');
-    script.src = 'https://' + 'https://razorpay.com';
-    document.head.appendChild(script);
-})();
+// Razorpay स्क्रिप्ट को लोड करने का पक्का फंक्शन
+function ensureRazorpayLoaded() {
+    return new Promise((resolve, reject) => {
+        if (typeof Razorpay !== 'undefined') {
+            resolve();
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://razorpay.com';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Razorpay script failed to load'));
+        document.head.appendChild(script);
+    });
+}
+ensureRazorpayLoaded().catch(() => {});
 
 // भाषा बदलने का फंक्शन (Hindi / English)
 function toggleLanguage() {
@@ -50,10 +59,9 @@ document.getElementById('registrationForm').addEventListener('submit', async fun
     }
 
     btn.disabled = true;
-    btn.innerText = currentLang === 'hi' ? 'प्रोसेस हो रहा है...' : 'Processing...';
+    btn.innerText = currentLang === 'hi' ? '⏳ प्रोसेस हो रहा है...' : '⏳ Processing...';
 
     try {
-        // 1. पहले रजिस्ट्रेशन सेव करें
         const regRes = await fetch('/api/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -63,13 +71,10 @@ document.getElementById('registrationForm').addEventListener('submit', async fun
 
         if (!regRes.ok) {
             showMessage(`❌ ${regData.error || 'रजिस्ट्रेशन विफल रहा।'}`, true);
-            btn.disabled = false;
-            btn.innerText = currentLang === 'hi' ? 'रजिस्टर करें और ₹21 पेमेंट करें' : 'Register & Pay ₹21';
             return;
         }
 
-        // 2. तुरंत Razorpay पेमेंट बॉक्स खोलें
-        startRazorpayPayment(payload.freefire_uid);
+        await startRazorpayPayment(payload.freefire_uid);
     } catch (err) {
         showMessage('⚠️ सर्वर से संपर्क नहीं हो पाया।', true);
     } finally {
@@ -79,10 +84,16 @@ document.getElementById('registrationForm').addEventListener('submit', async fun
 });
 
 // Razorpay पेमेंट बॉक्स खोलना और वेरिफाई करना
-async function startRazorpayPayment(uid) {
+async function startRazorpayPayment(uid, btnEl) {
+    if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = '⏳ खुल रहा है...';
+    }
     showMessage('⏳ पेमेंट गेटवे खुल रहा है, कृपया प्रतीक्षा करें...', false);
 
     try {
+        await ensureRazorpayLoaded();
+
         const orderRes = await fetch('/api/payment', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -92,11 +103,6 @@ async function startRazorpayPayment(uid) {
 
         if (!orderRes.ok) {
             showMessage(`❌ ${orderData.error || 'पेमेंट ऑर्डर नहीं बन सका।'}`, true);
-            return;
-        }
-
-        if (typeof Razorpay === 'undefined') {
-            showMessage('⚠️ Razorpay लोड नहीं हो पाया, कृपया पेज रिफ्रेश करें।', true);
             return;
         }
 
@@ -136,6 +142,7 @@ async function startRazorpayPayment(uid) {
                     `, false);
                     document.getElementById('registrationForm').reset();
                     loadTournamentStats();
+                    checkStatus();
                 } else {
                     showMessage(`❌ पेमेंट वेरिफिकेशन में समस्या: ${verifyData.error}`, true);
                 }
@@ -145,32 +152,43 @@ async function startRazorpayPayment(uid) {
         const rzp = new Razorpay(options);
         rzp.on('payment.failed', function (response) {
             showMessage(`❌ पेमेंट विफल रहा (Failed): ${response.error.description}<br><br>
-                <button onclick="startRazorpayPayment('${uid}')" class="btn-gold-small">दोबारा पेमेंट करें (Pay ₹21)</button>`, true);
+                <button onclick="startRazorpayPayment('${uid}', this)" class="btn-gold-small">दोबारा पेमेंट करें (Pay ₹21)</button>`, true);
         });
         rzp.open();
 
         showMessage(`
-            ✅ रजिस्ट्रेशन दर्ज है! पेमेंट पूरा करने के लिए नीचे बटन दबाएं:<br><br>
-            <button onclick="startRazorpayPayment('${uid}')" class="btn-gold-small">Pay ₹21 Now</button>
+            ✅ पेमेंट बॉक्स खुल गया है! अगर बंद हो जाए तो नीचे बटन दबाएं:<br><br>
+            <button onclick="startRazorpayPayment('${uid}', this)" class="btn-gold-small">Pay ₹21 Now</button>
         `, false);
 
     } catch (e) {
         showMessage('⚠️ पेमेंट गेटवे लोड करने में त्रुटि हुई: ' + e.message, true);
+    } finally {
+        if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerText = 'Pay ₹21 Now';
+        }
     }
 }
 
 // खिलाड़ी का स्टेटस, पेमेंट और Room ID चेक करना
 async function checkStatus() {
-    const uid = document.getElementById('searchUid').value.trim();
+    const uidInput = document.getElementById('searchUid');
+    const uid = uidInput.value.trim();
     const resultDiv = document.getElementById('statusResult');
+    const searchBtn = document.querySelector('.search-box button');
     
     if (!uid) {
         alert('कृपया अपनी Free Fire UID डालें');
         return;
     }
 
+    if (searchBtn) {
+        searchBtn.disabled = true;
+        searchBtn.innerText = '⏳...';
+    }
     resultDiv.classList.remove('hidden');
-    resultDiv.innerHTML = 'खोजा जा रहा है...';
+    resultDiv.innerHTML = '⏳ खोजा जा रहा है...';
 
     try {
         const res = await fetch(`/api/status?uid=${encodeURIComponent(uid)}`);
@@ -183,7 +201,7 @@ async function checkStatus() {
 
         const p = data.player;
         const payBtn = p.payment_status !== 'success' && p.payment_status !== 'rejected'
-            ? `<div style="margin-top:10px;"><button onclick="startRazorpayPayment('${p.freefire_uid}')" class="btn-gold-small">Pay ₹21 Now</button></div>`
+            ? `<div style="margin-top:10px;"><button onclick="startRazorpayPayment('${p.freefire_uid}', this)" class="btn-gold-small">Pay ₹21 Now</button></div>`
             : '';
 
         const roomInfo = data.room && data.room.is_published && p.payment_status === 'success'
@@ -202,6 +220,11 @@ async function checkStatus() {
         `;
     } catch (e) {
         resultDiv.innerHTML = '⚠️ अभी स्टेटस उपलब्ध नहीं है।';
+    } finally {
+        if (searchBtn) {
+            searchBtn.disabled = false;
+            searchBtn.innerText = currentLang === 'hi' ? 'खोजें' : 'Check';
+        }
     }
 }
 
@@ -210,6 +233,7 @@ function showMessage(html, isError) {
     msgBox.classList.remove('hidden');
     msgBox.style.borderColor = isError ? '#ef4444' : '#d4af37';
     msgBox.innerHTML = html;
+    msgBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 loadTournamentStats();
