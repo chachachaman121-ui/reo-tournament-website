@@ -30,7 +30,6 @@ module.exports = async (req, res) => {
                 return res.status(400).json({ error: 'Free Fire UID आवश्यक है।' });
             }
 
-            // खिलाड़ी और स्लॉट की उपलब्धता जाँचें
             const { data: player } = await supabase
                 .from('registrations')
                 .select('id, player_name, whatsapp, payment_status')
@@ -54,7 +53,6 @@ module.exports = async (req, res) => {
                 return res.status(400).json({ error: 'क्षमा करें! सभी 50 स्लॉट भर चुके हैं।' });
             }
 
-            // ₹21 = 2100 paise (Fixed server-side amount)
             const order = await razorpay.orders.create({
                 amount: 2100,
                 currency: 'INR',
@@ -84,7 +82,6 @@ module.exports = async (req, res) => {
                 return res.status(400).json({ error: 'पेमेंट सिग्नेचर अमान्य है!' });
             }
 
-            // Atomic Slot Allocation (SQL Function से सुरक्षित स्लॉट देना)
             const { data: slotNumber, error: rpcError } = await supabase.rpc(
                 'confirm_payment_and_assign_slot',
                 {
@@ -106,6 +103,7 @@ module.exports = async (req, res) => {
 
         return res.status(400).json({ error: 'Invalid action' });
     } catch (err) {
-        return res.status(500).json({ error: 'Payment Error: ' + err.message });
+        const msg = err?.error?.description || err?.message || JSON.stringify(err);
+        return res.status(500).json({ error: 'Payment Error: ' + msg });
     }
 };
