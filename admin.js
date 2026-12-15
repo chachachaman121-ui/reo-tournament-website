@@ -1,6 +1,31 @@
 let adminToken = localStorage.getItem('reo_admin_token') || '';
 let allPlayers = [];
 
+// Winner input boxes ke placeholders ko Name + WA format ke liye update karna
+function setupWinnerPlaceholders() {
+    const w1 = document.getElementById('winner1');
+    const w2 = document.getElementById('winner2');
+    const w3 = document.getElementById('winner3');
+    if (w1) w1.placeholder = '1st Winner: Name | WA: 9876543210';
+    if (w2) w2.placeholder = '2nd Winner: Name | WA: 9876543210';
+    if (w3) w3.placeholder = '3rd Winner: Name | WA: 9876543210';
+}
+setupWinnerPlaceholders();
+
+// Helper: Winner value ko clean format ("Name | WA: 9876543210") mein format karna
+function formatWinnerEntry(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return '';
+    if (!text.includes('|')) return text;
+
+    const parts = text.split('|');
+    const name = (parts[0] || '').trim();
+    let wa = (parts[1] || '').replace(/wa\s*:?/i, '').replace(/whatsapp\s*:?/i, '').trim();
+
+    if (!name) return '';
+    return wa ? `${name} | WA: ${wa}` : name;
+}
+
 // पेज लोड होते ही चेक करें कि एडमिन लॉगिन है या नहीं
 if (adminToken) {
     showDashboard();
@@ -47,6 +72,7 @@ function showDashboard() {
     document.getElementById('loginSection').classList.add('hidden');
     document.getElementById('dashboardSection').classList.remove('hidden');
     document.getElementById('logoutBtn').classList.remove('hidden');
+    setupWinnerPlaceholders();
     loadAdminData();
 }
 
@@ -139,16 +165,20 @@ async function saveRoomDetails() {
 }
 
 async function saveWinners() {
-    const winner_1 = document.getElementById('winner1').value.trim();
-    const winner_2 = document.getElementById('winner2').value.trim();
-    const winner_3 = document.getElementById('winner3').value.trim();
+    const winner_1 = formatWinnerEntry(document.getElementById('winner1').value);
+    const winner_2 = formatWinnerEntry(document.getElementById('winner2').value);
+    const winner_3 = formatWinnerEntry(document.getElementById('winner3').value);
+
+    document.getElementById('winner1').value = winner_1;
+    document.getElementById('winner2').value = winner_2;
+    document.getElementById('winner3').value = winner_3;
 
     const res = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
         body: JSON.stringify({ action: 'update_winners', winner_1, winner_2, winner_3 })
     });
-    if (res.ok) alert('🏆 Winners saved!');
+    if (res.ok) alert('🏆 Winners & WhatsApp details saved!');
     else alert('❌ Failed to save winners.');
 }
 
