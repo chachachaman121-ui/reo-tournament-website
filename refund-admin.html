@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Refund Dashboard | ROYAL ESPORTS ORGANIZATION</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .adm-wrap {
+            max-width: 1020px;
+            margin: 24px auto;
+            padding: 0 14px 40px;
+        }
+        .adm-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .adm-top h1 {
+            margin: 0;
+            font-size: 22px;
+            color: #d4af37;
+        }
+        .adm-card {
+            background: rgba(18, 18, 22, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .adm-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .adm-row input,
+        .adm-row select {
+            padding: 9px 12px;
+            background: #111115;
+            color: #f4f4f5;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn-gold {
+            padding: 9px 14px;
+            background: linear-gradient(135deg, #d4af37, #b38b1d);
+            color: #09090b;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-act {
+            padding: 6px 11px;
+            border-radius: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            background: #18181d;
+            color: #f4f4f5;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .req-box {
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            background: rgba(24, 24, 30, 0.9);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 12.5px;
+        }
+        .log-table th,
+        .log-table td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+    </style>
+</head>
+<body>
+    <main class="adm-wrap">
+        <div class="adm-top">
+            <h1>REO Admin Refund Management</h1>
+            <div class="adm-row">
+                <a href="admin.html" class="btn-act" style="text-decoration:none; padding:9px 12px;">Main Admin</a>
+                <a href="index.html" class="btn-gold" style="text-decoration:none;">← Home</a>
+            </div>
+        </div>
+
+        <section id="loginSection" class="adm-card">
+            <h2 style="margin-top:0; color:#facc15;">Admin Sign In (Supabase Auth)</h2>
+            <div class="adm-row">
+                <input type="email" id="admEmail" placeholder="Admin Email">
+                <input type="password" id="admPass" placeholder="Password">
+                <button type="button" class="btn-gold" onclick="adminLogin()">Sign In</button>
+            </div>
+            <p id="loginMsg" style="color:#f87171; font-size:13px; margin-top:8px;"></p>
+        </section>
+
+        <section id="dashboardSection" class="adm-card" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <h2 style="margin:0; color:#facc15;">Refund Requests</h2>
+                <div class="adm-row">
+                    <select id="filterStatus" onchange="loadRefundAdminData()">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                    <button type="button" class="btn-gold" onclick="loadRefundAdminData()">Refresh</button>
+                    <button type="button" class="btn-act" onclick="adminLogout()">Sign Out</button>
+                </div>
+            </div>
+            <div id="requestsList"></div>
+        </section>
+
+        <section id="logsSection" class="adm-card" style="display:none;">
+            <h2 style="margin-top:0; color:#facc15;">Refund History &amp; Logs</h2>
+            <div style="overflow-x:auto;">
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Code</th>
+                            <th>Event</th>
+                            <th>Status</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Replace with your project's public Supabase URL and Anon Key
+        const SB_URL = window.REO_SUPABASE_URL || 'YOUR_SUPABASE_URL';
+        const SB_ANON = window.REO_SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
+        const sbClient = window.supabase.createClient(SB_URL, SB_ANON);
+
+        let accessToken = '';
+
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        async function initSession() {
+            const { data } = await sbClient.auth.getSession();
+            if (data?.session?.access_token) {
+                accessToken = data.session.access_token;
+                showDashboard();
+                loadRefundAdminData();
+            }
+        }
+
+        async function adminLogin() {
+            const email = document.getElementById('admEmail').value.trim();
+            const password = document.getElementById('admPass').value;
+            const msg = document.getElementById('loginMsg');
+            msg.innerText = '';
+
+            const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+            if (error || !data?.session?.access_token) {
+                msg.innerText = error?.message || 'Login failed.';
+                return;
+            }
+            accessToken = data.session.access_token;
+            showDashboard();
+            loadRefundAdminData();
+        }
+
+        async function adminLogout() {
+            await sbClient.auth.signOut();
+            accessToken = '';
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('logsSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            document.getElementById('logsSection').style.display = 'block';
+        }
+
+        async function loadRefundAdminData() {
+            const status = document.getElementById('filterStatus').value;
+            const res = await fetch('/api/refund', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${accessToken}`
+                },
+                body: JSON.stringify({ action: 'list_all', status })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || 'Failed to load data');
+                return;
+            }
+            renderAdminRequests(data.requests || []);
+            renderAdminLogs(data.logs || []);
+        }
+
+        function renderAdminRequests(list) {
+            const box = document.getElementById('requestsList');
+            if (!list.length) {
+                box.innerHTML = '<p style="color:#a1a1aa; margin-top:12px;">कोई Refund Request नहीं मिली।</p>';
+                return;
+            }
+            box.innerHTML = list.map(r => `
+                <div class="req-box">
+                    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                        <strong>${esc(r.refund_code)} — ${esc(r.player_name)} (${esc(r.ign)})</strong>
+                        <span style="color:#facc15; font-weight:700;">${esc(r.status.toUpperCase())}</span>
+                    </div>
+                    <div style="font-size:13px; color:#d4d4d8; margin-top:6px;">
+                        UID: <strong>${esc(r.freefire_uid)}</strong> | WhatsApp: ${esc(r.whatsapp)} | Amount: ₹${esc(r.amount_inr)} | Payment ID: <strong>${esc(r.payment_id)}</strong>
+                    </div>
+                    <div style="font-size:13px; color:#a1a1aa; margin-top:6px;">
+                        Category: ${esc(r.reason_category)} — ${esc(r.reason_details)}
+                    </div>
+                    <div style="font-size:12px; color:#71717a; margin-top:4px;">
+                        Gateway Status: ${esc(r.gateway_status || 'n/a')}
+                    </div>
+                    <div class="adm-row" style="margin-top:10px;">
+                        <input type="text" id="note-${esc(r.id)}" value="${esc(r.admin_note || '')}" placeholder="Admin note..." style="flex:1; min-width:180px;">
+                        <button type="button" class="btn-act" onclick="updateRefundStatus('${esc(r.id)}', 'approved')">Approve</button>
+                        <button type="button" class="btn-act" onclick="updateRefundStatus('${esc(r.id)}', 'rejected')">Reject</button>
+                        <button type="button" class="btn-act" onclick="updateRefundStatus('${esc(r.id)}', 'pending')">Pending</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminLogs(logs) {
+            const tbody = document.getElementById('logsBody');
+            if (!logs.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="color:#a1a1aa;">No logs yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = logs.map(l => `
+                <tr>
+                    <td>${esc(new Date(l.created_at).toLocaleString())}</td>
+                    <td>${esc(l.refund_code)}</td>
+                    <td>${esc(l.event_type)}</td>
+                    <td>${esc(l.to_status || '-')}</td>
+                    <td>${esc(l.message)}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateRefundStatus(id, status) {
+            const noteEl = document.getElementById(`note-${id}`);
+            const admin_note = noteEl ? noteEl.value.trim() : '';
+
+            const res = await fetch('/api/refund', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${accessToken}`
+                },
+                body: JSON.stringify({ action: 'update_status', id, status, admin_note })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || 'Status update failed');
+                return;
+            }
+            loadRefundAdminData();
+        }
+
+        initSession();
+    </script>
+</body>
+</html>
