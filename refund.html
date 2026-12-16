@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Policy | ROYAL ESPORTS ORGANIZATION</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .policy-container {
+            max-width: 860px;
+            margin: 24px auto;
+            padding: 24px;
+            background: rgba(18, 18, 22, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: 14px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+        }
+        .policy-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .policy-top h1 {
+            margin: 0;
+            font-size: 22px;
+            color: #d4af37;
+        }
+        .policy-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .lang-switch-btn {
+            padding: 8px 14px;
+            background: transparent;
+            color: #facc15;
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
+        }
+        .policy-back-btn {
+            display: inline-block;
+            padding: 9px 15px;
+            background: linear-gradient(135deg, #d4af37, #b38b1d);
+            color: #09090b;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13.5px;
+        }
+        .policy-body {
+            white-space: pre-line;
+            line-height: 1.75;
+            font-size: 15px;
+            color: #e4e4e7;
+            word-wrap: break-word;
+        }
+        .policy-bottom {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(212, 175, 55, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: #a1a1aa;
+        }
+        .policy-bottom a {
+            color: #d4af37;
+            text-decoration: none;
+        }
+        @media (max-width: 600px) {
+            .policy-container {
+                margin: 14px 10px;
+                padding: 16px;
+            }
+            .policy-top h1 {
+                font-size: 19px;
+            }
+            .policy-body {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="policy-container">
+        <div class="policy-top">
+            <h1 id="policyHeading">REO – Refund Policy</h1>
+            <div class="policy-actions">
+                <button type="button" id="refundLangBtn" class="lang-switch-btn" onclick="toggleRefundLang()">English</button>
+                <a href="index.html" id="backHomeBtn" class="policy-back-btn">← Home</a>
+            </div>
+        </div>
+
+        <div id="policyBody" class="policy-body"></div>
+
+        <div class="policy-bottom">
+            <span>ROYAL ESPORTS ORGANIZATION (REO)</span>
+            <div>
+                <a href="terms.html">Terms &amp; Conditions</a> &nbsp;|&nbsp;
+                <a href="index.html" id="bottomHomeLink">Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const refundContent = {
+            hi: {
+                btnText: 'English',
+                heading: 'REO – Refund Policy',
+                backHome: '← Home',
+                bottomHome: 'Back to Home',
+                text: `REO – Refund Policy
+
+Royal Esports Organization
+
+Last Updated: 16 December 2026
+
+REO (Royal Esports Organization) में आपका स्वागत है। हमारी Refund Policy का उद्देश्य खिलाड़ियों को भुगतान और रिफंड से संबंधित स्पष्ट जानकारी देना है।
+
+1. General Policy
+
+रिफंड केवल सत्यापित भुगतान के आधार पर किया जाएगा।
+
+रिफंड का निर्णय घोषित नियमों और लागू कानूनों के अनुसार होगा।
+
+किसी भी रिफंड अनुरोध की जाँच REO Support Team द्वारा की जाएगी।
+
+2. Tournament Cancellation
+
+यदि REO द्वारा किसी टूर्नामेंट को पूरी तरह रद्द किया जाता है, तो पात्र खिलाड़ियों को उनकी पूरी सत्यापित Entry Fee वापस की जाएगी।
+
+3. Technical Issues & Slot Confirmation Failure
+
+यदि REO की तकनीकी समस्या के कारण टूर्नामेंट आयोजित नहीं हो पाता है, तो प्रभावित खिलाड़ियों के रिफंड या अन्य उचित समाधान की जानकारी दी जाएगी।
+
+यदि सभी स्लॉट भर जाने के बाद या किसी तकनीकी त्रुटि के कारण भुगतान कट जाता है लेकिन खिलाड़ी को स्लॉट आवंटित नहीं हो पाता है, तो सत्यापित भुगतान की जाँच के बाद रिफंड किया जाएगा।
+
+खिलाड़ी के स्वयं के इंटरनेट कनेक्शन, मोबाइल डिवाइस की समस्या या देर से रूम जॉइन करने पर रिफंड लागू नहीं होगा।
+
+4. Player Cancellation
+
+खिलाड़ी द्वारा स्वयं रजिस्ट्रेशन रद्द करने पर रिफंड की पात्रता टूर्नामेंट की घोषित Cancellation Deadline और नियमों पर निर्भर करेगी।
+
+मैच शुरू होने के बाद खिलाड़ी के स्वयं भाग न लेने पर सामान्यतः रिफंड उपलब्ध नहीं होगा, सिवाय उन परिस्थितियों के जहाँ लागू कानून या घोषित नियम अन्यथा कहते हैं।
+
+5. Duplicate Payment
+
+यदि किसी खिलाड़ी से गलती से एक ही रजिस्ट्रेशन के लिए दो बार भुगतान हो जाता है, तो अतिरिक्त सत्यापित भुगतान की जाँच करके पात्र होने पर वापस किया जाएगा।
+
+6. Disqualification
+
+हैकिंग, चीटिंग, फर्जी UID या जानबूझकर नियमों का उल्लंघन करने पर रिफंड की पात्रता लागू कानून और पहले से घोषित नियमों के अनुसार तय होगी।
+
+7. Refund Processing
+
+रिफंड स्वीकृत होने के बाद भुगतान मूल भुगतान माध्यम में वापस करने का प्रयास किया जाएगा।
+
+रिफंड की अनुमानित समय-सीमा खिलाड़ी को स्वीकृति के समय बताई जाएगी।
+
+बैंक या Payment Gateway की देरी REO के सीधे नियंत्रण से बाहर हो सकती है।
+
+8. How to Request a Refund
+
+रिफंड के लिए खिलाड़ी को REO के आधिकारिक Support माध्यम से संपर्क करना होगा और ये जानकारी देनी होगी:
+
+खिलाड़ी का नाम।
+
+Free Fire UID।
+
+रजिस्ट्रेशन विवरण।
+
+Transaction ID (यदि लागू हो)।
+
+रिफंड माँगने का कारण।
+
+9. Contact
+
+रिफंड या भुगतान से संबंधित सहायता के लिए REO के आधिकारिक Support माध्यम से संपर्क करें।
+
+REO – Royal Esports Organization
+
+All refund requests are subject to applicable laws and the officially announced tournament rules.`
+            },
+            en: {
+                btnText: 'हिंदी',
+                heading: 'REO – Refund Policy',
+                backHome: '← Home',
+                bottomHome: 'Back to Home',
+                text: `REO – Refund Policy
+
+Royal Esports Organization
+
+Last Updated: 16 December 2026
+
+Welcome to REO (Royal Esports Organization). The purpose of our Refund Policy is to provide players with clear information regarding payments and refunds.
+
+1. General Policy
+
+Refunds will be issued only on the basis of verified payments.
+
+Refund decisions will follow the announced rules and applicable laws.
+
+Every refund request will be reviewed by the REO Support Team.
+
+2. Tournament Cancellation
+
+If REO completely cancels a tournament, eligible players will receive a full refund of their verified Entry Fee.
+
+3. Technical Issues & Slot Confirmation Failure
+
+If a tournament cannot be held due to a technical issue on REO's side, affected players will be informed about a refund or another appropriate resolution.
+
+If payment is deducted after all slots are filled or due to a technical error without a slot being assigned, a refund will be processed after verifying the payment.
+
+Refunds will not apply for a player's own internet connection issues, mobile device problems, or late room entry.
+
+4. Player Cancellation
+
+If a player cancels their own registration, refund eligibility will depend on the tournament's announced Cancellation Deadline and rules.
+
+Once a match starts, refunds will generally not be available if a player does not participate, except where applicable laws or announced rules state otherwise.
+
+5. Duplicate Payment
+
+If a player accidentally pays twice for the same registration, the extra verified payment will be reviewed and refunded if eligible.
+
+6. Disqualification
+
+In cases of hacking, cheating, fake UID, or intentional rule violations, refund eligibility will be determined according to applicable laws and previously announced rules.
+
+7. Refund Processing
+
+Once a refund is approved, efforts will be made to return the amount to the original payment method.
+
+The estimated refund timeline will be communicated to the player at the time of approval.
+
+Delays caused by banks or the payment gateway may be beyond REO's direct control.
+
+8. How to Request a Refund
+
+To request a refund, a player must contact REO's official Support channel and provide the following details:
+
+Player Name.
+
+Free Fire UID.
+
+Registration Details.
+
+Transaction ID (if applicable).
+
+Reason for requesting a refund.
+
+9. Contact
+
+For assistance related to refunds or payments, please contact REO's official Support channel.
+
+REO – Royal Esports Organization
+
+All refund requests are subject to applicable laws and the officially announced tournament rules.`
+            }
+        };
+
+        let activeRefundLang = 'hi';
+
+        function renderRefundPage() {
+            const data = refundContent[activeRefundLang];
+            document.documentElement.lang = activeRefundLang;
+            document.getElementById('refundLangBtn').innerText = data.btnText;
+            document.getElementById('policyHeading').innerText = data.heading;
+            document.getElementById('backHomeBtn').innerText = data.backHome;
+            document.getElementById('bottomHomeLink').innerText = data.bottomHome;
+            document.getElementById('policyBody').innerText = data.text;
+        }
+
+        function toggleRefundLang() {
+            activeRefundLang = activeRefundLang === 'hi' ? 'en' : 'hi';
+            renderRefundPage();
+        }
+
+        renderRefundPage();
+    </script>
+</body>
+</html>
