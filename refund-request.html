@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Request &amp; Tracking | ROYAL ESPORTS ORGANIZATION</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .rf-wrap {
+            max-width: 820px;
+            margin: 24px auto;
+            padding: 0 14px 36px;
+        }
+        .rf-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .rf-top h1 {
+            margin: 0;
+            font-size: 22px;
+            color: #d4af37;
+        }
+        .rf-nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .rf-btn-gold {
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #d4af37, #b38b1d);
+            color: #09090b;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 8px;
+            font-size: 13.5px;
+            border: none;
+            cursor: pointer;
+        }
+        .rf-btn-outline {
+            padding: 8px 14px;
+            background: transparent;
+            color: #facc15;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            font-size: 13.5px;
+            cursor: pointer;
+        }
+        .rf-card {
+            background: rgba(18, 18, 22, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+        }
+        .rf-card h2 {
+            margin: 0 0 14px;
+            font-size: 18px;
+            color: #facc15;
+        }
+        .rf-field {
+            margin-bottom: 14px;
+        }
+        .rf-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13.5px;
+            color: #e4e4e7;
+        }
+        .rf-field input,
+        .rf-field select,
+        .rf-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            background: #111115;
+            color: #f4f4f5;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .rf-notice {
+            font-size: 12.5px;
+            color: #a1a1aa;
+            background: rgba(212, 175, 55, 0.06);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .rf-alert {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            line-height: 1.55;
+        }
+        .rf-alert.err {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+        }
+        .rf-alert.ok {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid #22c55e;
+            color: #bbf7d0;
+        }
+        .rf-track-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .rf-track-row input {
+            flex: 1;
+            min-width: 190px;
+            padding: 10px 12px;
+            background: #111115;
+            color: #f4f4f5;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .rf-item {
+            margin-top: 14px;
+            padding: 14px;
+            background: rgba(24, 24, 29, 0.9);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            border-radius: 10px;
+        }
+        .badge-status {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .st-pending { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+        .st-approved { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+        .st-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .st-completed { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .rf-logs {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 12.5px;
+            color: #d4d4d8;
+        }
+        .rf-logs li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <main class="rf-wrap">
+        <div class="rf-top">
+            <h1>REO Refund Request &amp; Tracking</h1>
+            <div class="rf-nav-links">
+                <a href="refund.html" class="rf-btn-outline">Refund Policy</a>
+                <a href="index.html" class="rf-btn-gold">← Home</a>
+            </div>
+        </div>
+
+        <section class="rf-card">
+            <h2>Submit Refund Request</h2>
+            <div class="rf-notice">
+                Refund केवल सत्यापित भुगतान (Verified Payment) और <a href="refund.html" style="color:#facc15;">Refund Policy</a> के नियमों के अनुसार ही reviewed किया जाएगा। बिना live gateway credentials/permissions के कोई स्वतः या fake payment settlement नहीं किया जाता।
+            </div>
+
+            <form id="refundRequestForm">
+                <div class="rf-field">
+                    <label for="rfUid">Free Fire UID *</label>
+                    <input type="text" id="rfUid" required placeholder="उदाहरण: 1234567890">
+                </div>
+                <div class="rf-field">
+                    <label for="rfName">Player Name *</label>
+                    <input type="text" id="rfName" required placeholder="आपका पूरा नाम">
+                </div>
+                <div class="rf-field">
+                    <label for="rfIgn">In-Game Name (IGN) *</label>
+                    <input type="text" id="rfIgn" required placeholder="गेम का नाम">
+                </div>
+                <div class="rf-field">
+                    <label for="rfWhatsapp">WhatsApp Number (10 digits) *</label>
+                    <input type="tel" id="rfWhatsapp" pattern="[0-9]{10}" required placeholder="9876543210">
+                </div>
+                <div class="rf-field">
+                    <label for="rfPaymentId">Payment / Transaction ID *</label>
+                    <input type="text" id="rfPaymentId" required placeholder="उदाहरण: pay_xxxxxxxxxxxxxx">
+                </div>
+                <div class="rf-field">
+                    <label for="rfReasonCat">Refund Reason Category *</label>
+                    <select id="rfReasonCat" required>
+                        <option value="technical_issue">Technical Issue</option>
+                        <option value="tournament_cancelled">Tournament Cancelled</option>
+                        <option value="slot_full_after_payment">Slot Full After Payment</option>
+                        <option value="duplicate_payment">Duplicate Payment</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="rf-field">
+                    <label for="rfReasonDetails">Reason Details *</label>
+                    <textarea id="rfReasonDetails" rows="3" minlength="10" required placeholder="अपनी समस्या का स्पष्ट विवरण लिखें..."></textarea>
+                </div>
+                <button type="submit" id="rfSubmitBtn" class="rf-btn-gold">Submit Refund Request</button>
+            </form>
+            <div id="rfFormMsg" style="display:none;"></div>
+        </section>
+
+        <section class="rf-card">
+            <h2>Track Refund Status &amp; History</h2>
+            <div class="rf-track-row">
+                <input type="text" id="trackInput" placeholder="Free Fire UID या Refund Code (REO-RF-...) डालें">
+                <button type="button" id="trackBtn" class="rf-btn-gold" onclick="trackRefunds()">Track Status</button>
+            </div>
+            <div id="trackResults"></div>
+        </section>
+    </main>
+
+    <script>
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function showFormMsg(html, isErr) {
+            const box = document.getElementById('rfFormMsg');
+            box.style.display = 'block';
+            box.className = 'rf-alert ' + (isErr ? 'err' : 'ok');
+            box.innerHTML = html;
+        }
+
+        document.getElementById('refundRequestForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const btn = document.getElementById('rfSubmitBtn');
+            btn.disabled = true;
+            btn.innerText = 'Submitting...';
+
+            const payload = {
+                action: 'create_request',
+                freefire_uid: document.getElementById('rfUid').value.trim(),
+                player_name: document.getElementById('rfName').value.trim(),
+                ign: document.getElementById('rfIgn').value.trim(),
+                whatsapp: document.getElementById('rfWhatsapp').value.trim(),
+                payment_id: document.getElementById('rfPaymentId').value.trim(),
+                reason_category: document.getElementById('rfReasonCat').value,
+                reason_details: document.getElementById('rfReasonDetails').value.trim()
+            };
+
+            try {
+                const res = await fetch('/api/refund', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    showFormMsg('❌ ' + escapeHtml(data.error || 'Request submit नहीं हो सकी।'), true);
+                    return;
+                }
+
+                showFormMsg(
+                    `✅ Refund Request दर्ज हो गई है!<br><strong>Refund Code:</strong> ${escapeHtml(data.refund.refund_code)}<br><strong>Status:</strong> ${escapeHtml(data.refund.status.toUpperCase())}`,
+                    false
+                );
+                document.getElementById('trackInput').value = data.refund.freefire_uid;
+                document.getElementById('refundRequestForm').reset();
+                trackRefunds();
+            } catch (err) {
+                showFormMsg('⚠️ सर्वर से संपर्क नहीं हो सका।', true);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Submit Refund Request';
+            }
+        });
+
+        async function trackRefunds() {
+            const val = document.getElementById('trackInput').value.trim();
+            const out = document.getElementById('trackResults');
+            if (!val) {
+                out.innerHTML = '<div class="rf-alert err">कृपया Free Fire UID या Refund Code डालें।</div>';
+                return;
+            }
+
+            out.innerHTML = '<p style="color:#a1a1aa; margin-top:12px;">Loading refund records...</p>';
+            const queryParam = /^REO-RF-/i.test(val)
+                ? `code=${encodeURIComponent(val.toUpperCase())}`
+                : `uid=${encodeURIComponent(val)}`;
+
+            try {
+                const res = await fetch(`/api/refund?${queryParam}`);
+                const data = await res.json();
+
+                if (!res.ok) {
+                    out.innerHTML = `<div class="rf-alert err">${escapeHtml(data.error || 'Record नहीं मिला।')}</div>`;
+                    return;
+                }
+
+                const list = data.refunds || [];
+                if (list.length === 0) {
+                    out.innerHTML = '<div class="rf-alert err">इस जानकारी से कोई Refund Request नहीं मिली।</div>';
+                    return;
+                }
+
+                out.innerHTML = list.map(r => {
+                    const stClass = `st-${r.status}`;
+                    const logsHtml = (r.history || []).map(h =>
+                        `<li><strong>${escapeHtml(h.event_type)}</strong>: ${escapeHtml(h.message)} <span style="color:#71717a;">(${new Date(h.created_at).toLocaleString()})</span></li>`
+                    ).join('');
+
+                    return `
+                        <div class="rf-item">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <strong>${escapeHtml(r.refund_code)}</strong>
+                                <span class="badge-status ${stClass}">${escapeHtml(r.status)}</span>
+                            </div>
+                            <div style="margin-top:8px; font-size:13.5px; color:#e4e4e7;">
+                                <strong>UID:</strong> ${escapeHtml(r.freefire_uid)} | <strong>Amount:</strong> ₹${escapeHtml(r.amount_inr)} | <strong>Payment ID:</strong> ${escapeHtml(r.payment_id)}
+                            </div>
+                            <div style="margin-top:6px; font-size:13px; color:#a1a1aa;">
+                                <strong>Reason:</strong> ${escapeHtml(r.reason_details)}
+                            </div>
+                            ${r.admin_note ? `<div style="margin-top:6px; font-size:13px; color:#facc15;"><strong>Admin Note:</strong> ${escapeHtml(r.admin_note)}</div>` : ''}
+                            ${logsHtml ? `<ul class="rf-logs">${logsHtml}</ul>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                out.innerHTML = '<div class="rf-alert err">⚠️ Tracking data लोड नहीं हो सका।</div>';
+            }
+        }
+    </script>
+</body>
+</html>
