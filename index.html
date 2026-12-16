@@ -36,12 +36,51 @@
             text-decoration: underline;
             font-weight: 600;
         }
-        .footer-terms-link {
-            display: inline-block;
-            margin-top: 8px;
+        .footer-quick-links {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(212, 175, 55, 0.25);
+            text-align: center;
+        }
+        .footer-quick-title {
+            display: block;
             color: #d4af37;
-            text-decoration: underline;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .footer-links-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .footer-policy-link {
+            color: #e4e4e7;
+            text-decoration: none;
+            font-size: 13.5px;
+            padding: 6px 12px;
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .footer-policy-link:hover {
+            color: #09090b;
+            background: #d4af37;
+            border-color: #d4af37;
+        }
+        @media (max-width: 600px) {
+            .footer-links-row {
+                gap: 8px;
+            }
+            .footer-policy-link {
+                font-size: 13px;
+                padding: 6px 10px;
+            }
         }
     </style>
 </head>
@@ -168,7 +207,7 @@
                 <div class="terms-check-box">
                     <input type="checkbox" id="agreeTerms" required>
                     <label for="agreeTerms">
-                        I agree to the <a href="terms.html" class="terms-link">Terms &amp; Conditions</a>.
+                        I agree to the <a href="terms.html" class="terms-link">Terms &amp; Conditions</a> &amp; <a href="refund.html" class="terms-link">Refund Policy</a>.
                     </label>
                 </div>
 
@@ -192,7 +231,14 @@
     <!-- Footer -->
     <footer>
         <p>© 2026 Royal Esports Organization (REO). Independent Community Esports Platform.</p>
-        <a href="terms.html" class="footer-terms-link">Terms &amp; Conditions</a>
+        <div class="footer-quick-links">
+            <span class="footer-quick-title">Quick Links</span>
+            <div class="footer-links-row">
+                <a href="terms.html" class="footer-policy-link">Terms &amp; Conditions</a>
+                <a href="terms.html" class="footer-policy-link">Privacy Policy</a>
+                <a href="refund.html" class="footer-policy-link">Refund Policy</a>
+            </div>
+        </div>
     </footer>
 
     <script src="app.js"></script>
