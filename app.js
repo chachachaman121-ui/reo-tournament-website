@@ -140,6 +140,13 @@ async function loadTournamentStats() {
 // रजिस्ट्रेशन और पेमेंट शुरू करना
 document.getElementById('registrationForm').addEventListener('submit', async function(e) {
     e.preventDefault();
+
+    const termsCheckbox = document.getElementById('agreeTerms');
+    if (termsCheckbox && !termsCheckbox.checked) {
+        showMessage('❌ कृपया आगे बढ़ने से पहले Terms & Conditions स्वीकार करें।', true);
+        termsCheckbox.focus();
+        return;
+    }
     
     const btn = document.getElementById('submitBtn');
     const payload = {
